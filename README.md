@@ -6,7 +6,7 @@ Hackathon organizers have to open repositories, pull requests, and CI runs for e
 
 ## Example challenge
 
-The `api-integration-challenge-v1` rubric covers an independent hackathon where teams submit a working API integration. A [sample submission](examples/api-integration-submission.md) supplies a project summary, public repository, implementation pull request, integration test run, and demo link.
+The `api-integration-challenge-v1` rubric covers an independent hackathon where teams submit a working API integration. See the [public example issue](https://github.com/rakhargo/merit/issues/1) and copy the [submission format](examples/api-integration-submission.md) to try your own evidence.
 
 Merit checks that the PR and CI run belong to the project. It compares the CI run's revision with the PR head and checks whether the required `integration-tests` job passed. The report records which evidence GitHub confirms and which fields the builder supplied. The organizer reviews the demo and makes the final decision.
 
@@ -16,7 +16,7 @@ Merit checks that the PR and CI run belong to the project. It compares the CI ru
 
 ```json
 {
-  "issueUrl": "https://github.com/your-account/merit/issues/1",
+  "issueUrl": "https://github.com/rakhargo/merit/issues/1",
   "program": "api-integration-challenge-v1"
 }
 ```
@@ -45,7 +45,7 @@ The default testnet seller listens on `127.0.0.1:4413`. From a second shell, thi
 ```sh
 curl -i http://127.0.0.1:4413/review \
   -H 'Content-Type: application/json' \
-  -d '{"issueUrl":"https://github.com/your-account/merit/issues/1","program":"api-integration-challenge-v1"}'
+  -d '{"issueUrl":"https://github.com/rakhargo/merit/issues/1","program":"api-integration-challenge-v1"}'
 ```
 
 ## Verify the payment flow with WASIT
