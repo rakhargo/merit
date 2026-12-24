@@ -14,7 +14,7 @@
       "network": "stellar:testnet",
       "operatedByMe": true,
       "pinned": {
-        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "payTo": "GDOFFF2VVHMI3374WRKU2ZLKNVXQMXYHO6TIWKXPYXUKEFFLD57S5M4K",
         "asset": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
       }
     },
@@ -25,25 +25,26 @@
       "rpcUrl": "https://mainnet.sorobanrpc.com",
       "maxRunUsd": 1,
       "pinned": {
-        "payTo": "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF",
+        "payTo": "GBVHVM5QZE5J5KMV4J7CLJVKWJU4UPB3662YVBTGEX54CTLVPMM5DIKL",
         "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
       }
     }
   },
   "endpoints": [
     {
-      "name": "paid",
+      "name": "merit-review",
       "protocol": "x402",
-      "path": "/paid",
+      "path": "/review",
       "method": "POST",
       "body": {
-        "topic": "stellar"
+        "issueUrl": "https://github.com/your-account/merit/issues/1",
+        "program": "api-integration-challenge-v1"
       },
       "reject": {
         "body": {
-          "note": "no topic here"
+          "program": "api-integration-challenge-v1"
         },
-        "note": "a body without topic must be refused"
+        "note": "a review without an issue URL must be refused"
       }
     }
   ]

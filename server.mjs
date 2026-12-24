@@ -1,4 +1,4 @@
-// A small x402 seller on Stellar: one paid route, POST /paid, at $0.01 a call (the route is in src/routes.mjs).
+// Merit's x402 seller on Stellar. The paid review route is in src/routes.mjs.
 //
 // The network is X402_NETWORK (stellar:testnet by default, or stellar:pubnet). The receiving address is read from
 // wasit.config.json (pinned.payTo of the environment on that network), so the seller and Wasit always agree.

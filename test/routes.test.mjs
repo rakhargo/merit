@@ -6,6 +6,8 @@ import { Keypair } from "@stellar/stellar-sdk";
 import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
 import express from "express";
 import { LIFETIME_SECONDS, ROUTE, createRoutes } from "../src/routes.mjs";
+import config from "../wasit.config.json" with { type: "json" };
+import { githubFixture, reviewRequest } from "./fixtures/github.mjs";
 
 const USDC = {
   "stellar:testnet": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
@@ -31,10 +33,10 @@ function standInFacilitator(network) {
   };
 }
 
-async function withSeller(network, run) {
+async function withSeller(network, run, { fetchGitHub } = githubFixture()) {
   const payTo = Keypair.random().publicKey();
   const facilitator = standInFacilitator(network);
-  const app = express().use(createRoutes({ facilitatorClient: facilitator, network, payTo })); // as server.mjs does
+  const app = express().use(createRoutes({ facilitatorClient: facilitator, network, payTo, fetchGitHub }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   const url = `http://127.0.0.1:${server.address().port}${ROUTE}`;
@@ -77,21 +79,41 @@ for (const network of ["stellar:testnet", "stellar:pubnet"]) {
   });
 }
 
-test("a valid request with a payment is answered 200 and settled once", async () => {
+test("a paid review returns verified evidence and settles once", async () => {
   await withSeller("stellar:testnet", async ({ url, facilitator }) => {
-    const response = await pay(url, await challenge(url), JSON.stringify({ topic: "stellar" }));
+    const response = await pay(url, await challenge(url), JSON.stringify(reviewRequest));
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).topic, "stellar");
+    assert.equal((await response.json()).verdict, "review_ready");
     assert.deepEqual(facilitator.calls, { verify: 1, settle: 1 });
   });
 });
 
+test("an incomplete submission still receives a paid review", async () => {
+  await withSeller("stellar:testnet", async ({ url, facilitator }) => {
+    const response = await pay(url, await challenge(url), JSON.stringify(reviewRequest));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).verdict, "changes_required");
+    assert.deepEqual(facilitator.calls, { verify: 1, settle: 1 });
+  }, githubFixture({ "/repos/example/adapter/issues/1": { body: "### Project summary\n\nAn incomplete submission." } }));
+});
+
+for (const status of [404, 503]) {
+  test(`a GitHub ${status} response does not settle payment`, async () => {
+    await withSeller("stellar:testnet", async ({ url, facilitator }) => {
+      const response = await pay(url, await challenge(url), JSON.stringify(reviewRequest));
+      assert.equal(response.status, status);
+      assert.deepEqual(facilitator.calls, { verify: 1, settle: 0 });
+    }, githubFixture({ "/repos/example/adapter/issues/1": new Response(null, { status }) }));
+  });
+}
+
 const refused = [
-  ["the reject case (no topic)", JSON.stringify({ note: "no topic here" }), "application/json", 400],
-  ["an empty topic", JSON.stringify({ topic: "  " }), "application/json", 400],
+  ["the configured reject case", JSON.stringify(config.endpoints[0].reject.body), "application/json", 400],
+  ["an empty issue URL", JSON.stringify({ ...reviewRequest, issueUrl: "  " }), "application/json", 400],
+  ["an unknown program", JSON.stringify({ ...reviewRequest, program: "unknown" }), "application/json", 400],
   ["a body that is not JSON", "{not json", "application/json", 400],
-  ["a body over 16 KB", JSON.stringify({ topic: "x".repeat(17 * 1024) }), "application/json", 413],
-  ["a body that is not sent as JSON", "topic=stellar", "application/x-www-form-urlencoded", 400],
+  ["a body over 16 KB", JSON.stringify({ issueUrl: "x".repeat(17 * 1024) }), "application/json", 413],
+  ["a body that is not sent as JSON", "issueUrl=example", "application/x-www-form-urlencoded", 400],
 ];
 for (const [what, body, contentType, status] of refused) {
   test(`${what}: refused with ${status} after the payment is verified, and not settled`, async () => {
