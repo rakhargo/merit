@@ -37,7 +37,7 @@
       "path": "/review",
       "method": "POST",
       "body": {
-        "issueUrl": "https://github.com/your-account/merit/issues/1",
+        "issueUrl": "https://github.com/rakhargo/merit/issues/1",
         "program": "api-integration-challenge-v1"
       },
       "reject": {
